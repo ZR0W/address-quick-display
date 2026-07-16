@@ -44,6 +44,21 @@ After loading/reloading the extension, spot-check:
 
 Debug logging: in the page tab's console run `sessionStorage.setItem("aqd_debug","1")`, then trigger a preview and look for `[address-quick-display]` messages.
 
+## Shipping to addons.mozilla.org (AMO)
+
+1. Bump `"version"` in [manifest.json](manifest.json).
+2. Build the store zip (works the same on Windows/macOS/Linux):
+
+   ```bash
+   python3 scripts/package-for-store.py
+   ```
+
+   Output lands under `dist/` (git-ignored). The script packs only `manifest.json`, `icons/`, `src/`, keeps the manifest at the **zip root**, and always writes **forward-slash** entry paths — Mozilla's scanner rejects zips whose entries use Windows backslashes. Add `--include-readme` to bundle the README.
+3. Pre-check with Mozilla's own scanner locally: `npx addons-linter dist/<the zip>` — aim for 0 errors (warnings about the Chrome-only `background.service_worker` key are expected and harmless; Firefox uses `background.scripts`). If a store scan ever rejects the dual-key background, build a Firefox-only zip with `--firefox`.
+4. Upload via the [AMO Developer Hub](https://addons.mozilla.org/developers/) and fill in the listing using [docs/store-listing.md](docs/store-listing.md) (permission justifications, data-collection answers, reviewer notes). The manifest already carries AMO's required `browser_specific_settings.gecko` block: add-on `id`, `strict_min_version`, and the `data_collection_permissions: ["none"]` consent declaration.
+
+The same zip works for the Chrome Web Store (one-time developer fee applies there).
+
 ## Icons
 
 PNG icons live under `icons/`. Regenerate with:

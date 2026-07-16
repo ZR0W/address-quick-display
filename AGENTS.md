@@ -21,6 +21,8 @@ Human-facing overview: [README.md](README.md).
 | [src/popup/popup.html](src/popup/popup.html) / [popup.js](src/popup/popup.js) / [popup.css](src/popup/popup.css) | Toolbar popup: address input, inline map, copy / open-in-Maps buttons. Last query persisted in `storage.sync`. |
 | [src/common/maps.js](src/common/maps.js) | `AQD_MAPS.cleanAddress / buildEmbedUrl / buildMapsPageUrl`. The single seam for the map provider. |
 | [icons/](icons/) | Toolbar/store icons. Regenerate with `python3 scripts/generate-icons.py` (stdlib-only PNG writer). |
+| [scripts/package-for-store.py](scripts/package-for-store.py) | Builds the AMO/Chrome store zip under `dist/` (stdlib-only; forward-slash entries, manifest at zip root). |
+| [docs/store-listing.md](docs/store-listing.md) | AMO submission checklist: permission justifications, data-collection answers, reviewer notes. |
 
 ## Architecture (runtime)
 
@@ -100,4 +102,6 @@ Namespace everything page-visible with the **`aqd-`** prefix (classes, style tag
 ## Shipping
 
 - Bump `version` in [manifest.json](manifest.json).
-- Zip the repo root **contents** (`manifest.json`, `icons/`, `src/`) with forward-slash entry names for AMO/Chrome Web Store upload.
+- `python3 scripts/package-for-store.py` → zip under `dist/` (git-ignored) with the manifest at the zip root and forward-slash entry names (AMO rejects backslash zips). `--firefox` strips the Chrome-only `background.service_worker` key if a store scan ever demands it.
+- Pre-validate with `npx addons-linter dist/<zip>` (0 errors; `service_worker` warnings are expected).
+- AMO submission answers (permissions, data collection = none, Google-embed reviewer note): [docs/store-listing.md](docs/store-listing.md). Keep `data_collection_permissions` in the manifest in sync with reality if telemetry/analytics are ever added.
