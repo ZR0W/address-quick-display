@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Address Quick Display</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <form id="search">
+    <input
+      id="address"
+      type="text"
+      placeholder="Type or paste an address…"
+      autocomplete="street-address"
+      autofocus
+    />
+    <button type="submit" title="Show on map">Go</button>
+  </form>
+  <div id="mapwrap">
+    <p id="status">Enter an address above to preview it.</p>
+    <iframe id="map" title="Map preview" referrerpolicy="no-referrer" hidden></iframe>
+  </div>
+  <div id="actions">
+    <button id="copy" disabled title="Copy address">⧉ Copy</button>
+    <button id="open" disabled title="Open in Google Maps">↗ Open in Maps</button>
+  </div>
+  <script src="../common/maps.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
